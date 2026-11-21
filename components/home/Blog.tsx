@@ -1,6 +1,8 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
+import BlogCarouselControls from "@/components/home/BlogCarouselControls";
 
 type BlogPost = {
   id: string;
@@ -67,49 +69,7 @@ export default async function Blog() {
           </div>
 
           {/* Desktop carousel controls */}
-          {posts.length > 1 && (
-            <div className="hidden gap-2 sm:flex">
-              <button
-                type="button"
-                onClick={() => {
-                  const carousel = document.getElementById(
-                    "homepage-blog-carousel"
-                  );
-
-                  if (!carousel) return;
-
-                  carousel.scrollBy({
-                    left: -carousel.clientWidth * 0.75,
-                    behavior: "smooth",
-                  });
-                }}
-                aria-label="Previous articles"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-navy text-navy transition-all duration-300 hover:-translate-y-0.5 hover:border-red hover:bg-red hover:text-white"
-              >
-                ←
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const carousel = document.getElementById(
-                    "homepage-blog-carousel"
-                  );
-
-                  if (!carousel) return;
-
-                  carousel.scrollBy({
-                    left: carousel.clientWidth * 0.75,
-                    behavior: "smooth",
-                  });
-                }}
-                aria-label="Next articles"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-navy text-navy transition-all duration-300 hover:-translate-y-0.5 hover:border-red hover:bg-red hover:text-white"
-              >
-                →
-              </button>
-            </div>
-          )}
+          {posts.length > 1 && <BlogCarouselControls />}
         </div>
 
         {/* Blog carousel */}
@@ -123,7 +83,10 @@ export default async function Blog() {
                 key={post.id}
                 className="group min-w-[80%] snap-start sm:min-w-[43%] lg:min-w-[31%]"
               >
-                <Link href={`/blog/${post.slug}`} className="block">
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="block"
+                >
                   {/* Article image */}
                   <div className="relative aspect-[4/3] overflow-hidden rounded-sm bg-[#f3f3f3]">
                     {post.image_url ? (
