@@ -1,4 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Terms of Use | GLAW Naturale",
+  description:
+    "Review the terms governing use of the GLAW Naturale website, including its content, product information, enquiries and third-party links.",
+  alternates: {
+    canonical: "/terms",
+  },
+  openGraph: {
+    title: "Terms of Use | GLAW Naturale",
+    description:
+      "Read the terms for using the GLAW Naturale website and its content, product information and services.",
+    url: "/terms",
+    siteName: "GLAW Naturale",
+    type: "website",
+    locale: "en_NG",
+  },
+  twitter: {
+    card: "summary",
+    title: "Terms of Use | GLAW Naturale",
+    description:
+      "Read the terms for using the GLAW Naturale website and its content, product information and services.",
+  },
+};
 
 export default function TermsPage() {
   return (
