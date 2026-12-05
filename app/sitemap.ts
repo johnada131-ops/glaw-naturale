@@ -22,6 +22,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq("is_published", true),
   ]);
 
+  // Keep the static sitemap entries available if Supabase is temporarily
+  // unavailable, but make dynamic sitemap omissions visible in server logs.
+  if (productsResult.error) {
+    console.error(
+      "Unable to load products for sitemap:",
+      productsResult.error.message
+    );
+  }
+
+  if (postsResult.error) {
+    console.error(
+      "Unable to load blog posts for sitemap:",
+      postsResult.error.message
+    );
+  }
+
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${siteUrl}/about`, changeFrequency: "monthly", priority: 0.8 },
