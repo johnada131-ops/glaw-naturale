@@ -14,6 +14,7 @@ type BlogPost = {
   image_url: string | null;
   is_published: boolean;
   published_at: string | null;
+  updated_at: string | null;
   created_at: string;
 };
 
@@ -46,7 +47,7 @@ async function getPost(slug: string): Promise<BlogPost | null> {
   const { data, error } = await supabase
     .from("blog_posts")
     .select(
-      "id, title, slug, excerpt, content, image_url, is_published, published_at, created_at"
+      "id, title, slug, excerpt, content, image_url, is_published, published_at, updated_at, created_at"
     )
     .eq("slug", slug)
     .eq("is_published", true)
@@ -119,6 +120,12 @@ export async function generateMetadata({
       ...(post.published_at
         ? {
             publishedTime: post.published_at,
+          }
+        : {}),
+
+      ...(post.updated_at
+        ? {
+            modifiedTime: post.updated_at,
           }
         : {}),
 
@@ -205,6 +212,12 @@ export default async function BlogArticlePage({
     ...(post.published_at
       ? {
           datePublished: post.published_at,
+        }
+      : {}),
+
+    ...(post.updated_at
+      ? {
+          dateModified: post.updated_at,
         }
       : {}),
 
