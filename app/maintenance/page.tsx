@@ -1,3 +1,16 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Temporarily Unavailable | GLAW Naturale",
+  description:
+    "The GLAW Naturale website is temporarily unavailable while improvements are being made.",
+  robots: {
+    index: false,
+    follow: false,
+    noarchive: true,
+  },
+};
+
 export default function MaintenancePage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-white px-6">
