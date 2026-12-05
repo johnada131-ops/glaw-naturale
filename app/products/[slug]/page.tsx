@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -33,10 +34,24 @@ type ProductPageProps = {
   }>;
 };
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://www.glawnaturale.com"
+).replace(/\/+$/, "");
 
 const fallbackWhatsappNumber = "2348069161689";
+
+function getAbsoluteUrl(url: string | null): string | undefined {
+  if (!url?.trim()) {
+    return undefined;
+  }
+
+  try {
+    return new URL(url, `${siteUrl}/`).toString();
+  } catch {
+    return undefined;
+  }
+}
 
 async function getProduct(slug: string): Promise<Product | null> {
   const supabase = await createClient();
@@ -122,17 +137,26 @@ export async function generateMetadata({
       title: "Product Not Found | GLAW Naturale",
       description:
         "The requested GLAW Naturale product could not be found.",
+      robots: {
+        index: false,
+        follow: true,
+      },
     };
   }
 
   const description =
-    product.description ||
+    product.description?.trim() ||
     `${product.name} from GLAW Naturale. Natural drinks made for healthier everyday choices.`;
 
-  const productUrl = `${siteUrl}/products/${product.slug}`;
+  const productUrl =
+    `${siteUrl}/products/${encodeURIComponent(product.slug)}`;
+
+  const productImageUrl = getAbsoluteUrl(product.image_url);
+
+  const title = `${product.name} | GLAW Naturale`;
 
   return {
-    title: `${product.name} | GLAW Naturale`,
+    title,
     description,
 
     alternates: {
@@ -140,28 +164,37 @@ export async function generateMetadata({
     },
 
     openGraph: {
-      title: `${product.name} | GLAW Naturale`,
+      title,
       description,
       url: productUrl,
       siteName: "GLAW Naturale",
       type: "website",
-      images: product.image_url
-        ? [
-            {
-              url: product.image_url,
-              alt: `${product.name} - GLAW Naturale`,
-            },
-          ]
-        : [],
+      locale: "en_NG",
+
+      ...(productImageUrl
+        ? {
+            images: [
+              {
+                url: productImageUrl,
+                alt: `${product.name} - GLAW Naturale`,
+              },
+            ],
+          }
+        : {}),
     },
 
     twitter: {
-      card: "summary_large_image",
-      title: `${product.name} | GLAW Naturale`,
+      card: productImageUrl
+        ? "summary_large_image"
+        : "summary",
+      title,
       description,
-      images: product.image_url
-        ? [product.image_url]
-        : [],
+
+      ...(productImageUrl
+        ? {
+            images: [productImageUrl],
+          }
+        : {}),
     },
   };
 }
@@ -186,7 +219,8 @@ export default async function ProductPage({
     `Hello GLAW Naturale, I would like to order ${product.name}.`
   );
 
-  const whatsappHref = `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
+  const whatsappHref =
+    `https://wa.me/${whatsappNumber}?text=${whatsappMessage}`;
 
   const benefits: string[] = product.benefits
     ? product.benefits
@@ -195,17 +229,23 @@ export default async function ProductPage({
         .filter((item: string) => item.length > 0)
     : [];
 
-  const productUrl = `${siteUrl}/products/${product.slug}`;
+  const productUrl =
+    `${siteUrl}/products/${encodeURIComponent(product.slug)}`;
+
+  const productImageUrl = getAbsoluteUrl(product.image_url);
 
   const availableVariants = variants.filter(
     (variant: ProductVariant) =>
       variant.is_available && variant.price !== null
   );
 
+  // Generate offers from actual available product variants.
+  // Only use the base product price when no variants exist.
   const offers =
-    availableVariants.length > 0
+    variants.length > 0
       ? availableVariants.map((variant: ProductVariant) => ({
           "@type": "Offer",
+          name: `${product.name} - ${variant.size}`,
           priceCurrency: variant.currency,
           price: Number(variant.price),
           availability: "https://schema.org/InStock",
@@ -228,15 +268,18 @@ export default async function ProductPage({
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
+
     name: product.name,
+
     description:
       product.description ||
       `${product.name} from GLAW Naturale.`,
+
     url: productUrl,
 
-    ...(product.image_url
+    ...(productImageUrl
       ? {
-          image: [product.image_url],
+          image: [productImageUrl],
         }
       : {}),
 
@@ -260,9 +303,16 @@ export default async function ProductPage({
     ...(offers.length > 0
       ? {
           offers:
-            offers.length === 1 ? offers[0] : offers,
+            offers.length === 1
+              ? offers[0]
+              : offers,
         }
       : {}),
+
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": productUrl,
+    },
   };
 
   return (
@@ -271,7 +321,10 @@ export default async function ProductPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(productSchema),
+          __html: JSON.stringify(productSchema).replace(
+            /</g,
+            "\\u003c"
+          ),
         }}
       />
 

@@ -9,7 +9,11 @@ import {
   FiMessageCircle,
 } from "react-icons/fi";
 
-const SITE_URL = "https://glawnaturale.vercel.app";
+const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://www.glawnaturale.com"
+).replace(/\/+$/, "");
+
 const ABOUT_URL = `${SITE_URL}/about`;
 
 export const metadata: Metadata = {

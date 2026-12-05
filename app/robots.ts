@@ -2,16 +2,19 @@
 import type { MetadataRoute } from "next";
 
 const siteUrl = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://glawnaturale.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://www.glawnaturale.com"
 ).replace(/\/+$/, "");
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/admin", "/admin/"],
-    },
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        disallow: ["/admin", "/admin/"],
+      },
+    ],
     sitemap: `${siteUrl}/sitemap.xml`,
     host: siteUrl,
   };

@@ -1,3 +1,4 @@
+
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -22,7 +23,24 @@ type PageProps = {
   }>;
 };
 
-async function getPost(slug: string) {
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  "https://www.glawnaturale.com"
+).replace(/\/+$/, "");
+
+function getAbsoluteUrl(url: string | null): string | undefined {
+  if (!url?.trim()) {
+    return undefined;
+  }
+
+  try {
+    return new URL(url, `${siteUrl}/`).toString();
+  } catch {
+    return undefined;
+  }
+}
+
+async function getPost(slug: string): Promise<BlogPost | null> {
   const supabase = await createClient();
 
   const { data, error } = await supabase
@@ -56,45 +74,76 @@ export async function generateMetadata({
   params,
 }: PageProps): Promise<Metadata> {
   const { slug } = await params;
+
   const post = await getPost(slug);
 
   if (!post) {
     return {
       title: "Article Not Found | GLAW Naturale",
+      description:
+        "The requested article could not be found on GLAW Naturale.",
+      robots: {
+        index: false,
+        follow: true,
+      },
     };
   }
 
+  const title = `${post.title} | GLAW Naturale`;
+
+  const description =
+    post.excerpt?.trim() ||
+    `Read ${post.title} on the GLAW Naturale Journal. Discover insights on healthy living, nutrition, wellness, and natural drinks.`;
+
+  const articleUrl =
+    `${siteUrl}/blog/${encodeURIComponent(post.slug)}`;
+
+  const articleImage = getAbsoluteUrl(post.image_url);
+
   return {
-    title: `${post.title} | GLAW Naturale`,
-    description:
-      post.excerpt ||
-      "Healthy living, nutrition, wellness, and lifestyle insights from GLAW Naturale.",
+    title,
+    description,
+
+    alternates: {
+      canonical: articleUrl,
+    },
+
     openGraph: {
-      title: `${post.title} | GLAW Naturale`,
-      description:
-        post.excerpt ||
-        "Healthy living, nutrition, wellness, and lifestyle insights from GLAW Naturale.",
+      title,
+      description,
+      url: articleUrl,
+      siteName: "GLAW Naturale",
       type: "article",
-      ...(post.image_url
+      locale: "en_NG",
+
+      ...(post.published_at
+        ? {
+            publishedTime: post.published_at,
+          }
+        : {}),
+
+      ...(articleImage
         ? {
             images: [
               {
-                url: post.image_url,
+                url: articleImage,
                 alt: post.title,
               },
             ],
           }
         : {}),
     },
+
     twitter: {
-      card: post.image_url ? "summary_large_image" : "summary",
-      title: `${post.title} | GLAW Naturale`,
-      description:
-        post.excerpt ||
-        "Healthy living, nutrition, wellness, and lifestyle insights from GLAW Naturale.",
-      ...(post.image_url
+      card: articleImage
+        ? "summary_large_image"
+        : "summary",
+      title,
+      description,
+
+      ...(articleImage
         ? {
-            images: [post.image_url],
+            images: [articleImage],
           }
         : {}),
     },
@@ -105,14 +154,76 @@ export default async function BlogArticlePage({
   params,
 }: PageProps) {
   const { slug } = await params;
+
   const post = await getPost(slug);
 
   if (!post) {
     notFound();
   }
 
+  const articleUrl =
+    `${siteUrl}/blog/${encodeURIComponent(post.slug)}`;
+
+  const articleImage = getAbsoluteUrl(post.image_url);
+
+  // Article structured data for search engines
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+
+    headline: post.title,
+
+    description:
+      post.excerpt ||
+      `Read ${post.title} on the GLAW Naturale Journal.`,
+
+    url: articleUrl,
+
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": articleUrl,
+    },
+
+    author: {
+      "@type": "Organization",
+      name: "GLAW Naturale",
+      url: siteUrl,
+    },
+
+    publisher: {
+      "@type": "Organization",
+      name: "GLAW Naturale",
+      url: siteUrl,
+    },
+
+    ...(articleImage
+      ? {
+          image: [articleImage],
+        }
+      : {}),
+
+    ...(post.published_at
+      ? {
+          datePublished: post.published_at,
+        }
+      : {}),
+
+    inLanguage: "en-NG",
+  };
+
   return (
     <main className="bg-white text-[#111827]">
+      {/* Article structured data for search engines */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema).replace(
+            /</g,
+            "\\u003c"
+          ),
+        }}
+      />
+
       {/* Article Header */}
       <section className="bg-[#061B3A] px-6 py-16 text-white sm:px-10 lg:px-16">
         <div className="mx-auto max-w-4xl">

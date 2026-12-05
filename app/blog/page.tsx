@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
@@ -112,6 +113,7 @@ export default async function BlogPage() {
                           src={post.image_url}
                           alt={post.title}
                           fill
+                          unoptimized
                           className="object-cover transition duration-500 group-hover:scale-105"
                         />
                       </Link>
