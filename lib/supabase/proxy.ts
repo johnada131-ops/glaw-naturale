@@ -36,9 +36,14 @@ export async function updateSession(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
-  const isAdminRoute =
-    pathname.startsWith("/admin") &&
-    !pathname.startsWith("/admin/login");
+  const isAdminPath =
+    pathname === "/admin" || pathname.startsWith("/admin/");
+
+  const isAdminLoginRoute =
+    pathname === "/admin/login" ||
+    pathname.startsWith("/admin/login/");
+
+  const isAdminRoute = isAdminPath && !isAdminLoginRoute;
 
   /*
    * Check maintenance mode.
@@ -66,7 +71,7 @@ export async function updateSession(request: NextRequest) {
    */
   if (
     maintenanceMode &&
-    !isAdminRoute &&
+    !isAdminPath &&
     !isMaintenancePage
   ) {
     const maintenanceUrl = request.nextUrl.clone();
