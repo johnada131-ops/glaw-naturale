@@ -1,4 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | GLAW Naturale",
+  description:
+    "Read how GLAW Naturale may collect, use and protect information shared through its website, enquiries and communications.",
+  alternates: {
+    canonical: "/privacy",
+  },
+  openGraph: {
+    title: "Privacy Policy | GLAW Naturale",
+    description:
+      "Learn how GLAW Naturale handles information shared through its website and customer communications.",
+    url: "/privacy",
+    siteName: "GLAW Naturale",
+    type: "website",
+    locale: "en_NG",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy | GLAW Naturale",
+    description:
+      "Learn how GLAW Naturale handles information shared through its website and customer communications.",
+  },
+};
 
 export default function PrivacyPage() {
   return (
