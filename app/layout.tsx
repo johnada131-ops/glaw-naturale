@@ -1,19 +1,18 @@
-
 import type { Metadata, Viewport } from "next";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import "./globals.css";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.glawnaturale.com";
+const siteUrl = (
+  process.env.NEXT_PUBLIC_SITE_URL || "https://www.glawnaturale.com"
+).replace(/\/+$/, "");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
-  title: {
-    default: "GLAW Naturale | Natural Drinks for Healthier Living",
-    template: "%s | GLAW Naturale",
-  },
+  // Individual pages provide their own titles. This avoids applying the
+  // brand suffix twice to pages that already include "GLAW Naturale".
+  title: "GLAW Naturale | Natural Drinks for Healthier Living",
 
   description:
     "Discover GLAW Naturale, a Nigerian natural drinks brand offering fruit juices, vegetable juices and tigernut milk for healthier everyday living.",
@@ -41,14 +40,9 @@ export const metadata: Metadata = {
   creator: "GLAW Naturale",
   publisher: "GLAW Naturale",
 
-  alternates: {
-    canonical: "/",
-  },
-
   openGraph: {
     type: "website",
     locale: "en_NG",
-    url: siteUrl,
     siteName: "GLAW Naturale",
     title: "GLAW Naturale | Natural Drinks for Healthier Living",
     description:
