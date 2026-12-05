@@ -2,12 +2,26 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Testimonials | GLAW Naturale",
+  title: "Customer Testimonials | GLAW Naturale",
   description:
-    "See real testimonials and experiences shared by GLAW Naturale customers.",
-  robots: {
-    index: true,
-    follow: true,
+    "Explore customer testimonials and experiences with GLAW Naturale's natural drinks. Discover feedback shared by our customers.",
+  alternates: {
+    canonical: "/testimonies",
+  },
+  openGraph: {
+    title: "Customer Testimonials | GLAW Naturale",
+    description:
+      "Explore customer experiences and feedback about GLAW Naturale's natural drinks.",
+    url: "/testimonies",
+    siteName: "GLAW Naturale",
+    type: "website",
+    locale: "en_NG",
+  },
+  twitter: {
+    card: "summary",
+    title: "Customer Testimonials | GLAW Naturale",
+    description:
+      "Explore customer experiences and feedback about GLAW Naturale's natural drinks.",
   },
 };
 
