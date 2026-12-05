@@ -1,6 +1,30 @@
-
+import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import ProductSearch from "./ProductSearch";
+
+export const metadata: Metadata = {
+  title: "Natural Drinks and Juices | GLAW Naturale",
+  description:
+    "Explore GLAW Naturale's range of natural fruit juices, vegetable juices and tigernut milk. Find convenient drink options for healthier everyday living.",
+  alternates: {
+    canonical: "/products",
+  },
+  openGraph: {
+    title: "Natural Drinks and Juices | GLAW Naturale",
+    description:
+      "Explore natural fruit juices, vegetable juices and tigernut milk from GLAW Naturale.",
+    url: "/products",
+    siteName: "GLAW Naturale",
+    type: "website",
+    locale: "en_NG",
+  },
+  twitter: {
+    card: "summary",
+    title: "Natural Drinks and Juices | GLAW Naturale",
+    description:
+      "Explore natural fruit juices, vegetable juices and tigernut milk from GLAW Naturale.",
+  },
+};
 
 type Product = {
   id: string;
