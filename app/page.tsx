@@ -20,7 +20,9 @@ export const metadata: Metadata = {
     description:
       "Natural fruit juices, vegetable juices and tigernut milk made for healthier everyday choices.",
     url: "/",
+    siteName: "GLAW Naturale",
     type: "website",
+    locale: "en_NG",
   },
 
   twitter: {
