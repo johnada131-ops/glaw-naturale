@@ -1,7 +1,32 @@
 
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Healthy Living Journal | GLAW Naturale",
+  description:
+    "Explore practical healthy-living tips, nutrition insights, recipes and wellness articles from GLAW Naturale, a Nigerian natural drinks brand.",
+  alternates: {
+    canonical: "/blog",
+  },
+  openGraph: {
+    title: "Healthy Living Journal | GLAW Naturale",
+    description:
+      "Read practical healthy-living tips, nutrition insights, recipes and wellness articles from GLAW Naturale.",
+    url: "/blog",
+    siteName: "GLAW Naturale",
+    type: "website",
+    locale: "en_NG",
+  },
+  twitter: {
+    card: "summary",
+    title: "Healthy Living Journal | GLAW Naturale",
+    description:
+      "Read practical healthy-living tips, nutrition insights, recipes and wellness articles from GLAW Naturale.",
+  },
+};
 
 type BlogPost = {
   id: string;
