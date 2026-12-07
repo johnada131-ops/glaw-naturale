@@ -33,7 +33,7 @@ function OAuthConsentContent() {
       const { data: userData, error: userError } = await supabase.auth.getUser();
 
       if (userError || !userData.user) {
-        const returnTo = "/oauth/consent?authorization_id=" + encodeURIComponent(authorizationId);
+        const returnTo = "/oauth/consent?authorization_id=" + encodeURIComponent(currentAuthorizationId);
         window.location.replace("/admin/login?redirectedFrom=" + encodeURIComponent(returnTo));
         return;
       }
