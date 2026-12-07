@@ -64,6 +64,7 @@ export async function updateSession(request: NextRequest) {
   const maintenanceMode = siteSettings?.maintenance_mode === true;
 
   const isMaintenancePage = pathname === "/maintenance";
+  const isOAuthConsentPage = pathname === "/oauth/consent";
 
   /*
    * Admin users and the admin login page must remain accessible
@@ -72,7 +73,8 @@ export async function updateSession(request: NextRequest) {
   if (
     maintenanceMode &&
     !isAdminPath &&
-    !isMaintenancePage
+    !isMaintenancePage &&
+    !isOAuthConsentPage
   ) {
     const maintenanceUrl = request.nextUrl.clone();
     maintenanceUrl.pathname = "/maintenance";
