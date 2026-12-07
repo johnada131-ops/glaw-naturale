@@ -17,7 +17,7 @@ function getSupabaseAdmin() {
 
 export function isAuthorizedConnectorRequest(request: Request): boolean {
   const expected = process.env.SEO_CONNECTOR_API_KEY;
-  const supplied = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!expected || !supplied) return false;
   const a = Buffer.from(expected);
   const b = Buffer.from(supplied);
