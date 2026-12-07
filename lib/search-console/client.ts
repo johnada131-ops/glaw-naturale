@@ -85,7 +85,8 @@ async function getAccessToken(connection: Connection): Promise<string> {
         encrypted_refresh_token: encryptRefreshToken(result.refresh_token),
         updated_at: new Date().toISOString(),
       })
-      .eq("property_url", connection.property_url);
+      .eq("property_url", connection.property_url)
+      .eq("owner_user_id", getConnectorUserId());
   }
   return result.access_token as string;
 }
@@ -117,7 +118,7 @@ export async function querySearchConsole(input: {
   startRow?: number;
   type?: string;
 }) {
-  const connection = await getConnection();
+  const connection = await getConnection(input.propertyUrl);
   const token = await getAccessToken(connection);
   const response = await fetch(
     "https://www.googleapis.com/webmasters/v3/sites/" +
