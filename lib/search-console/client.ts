@@ -19,7 +19,7 @@ const connectorUserContext = new AsyncLocalStorage<string>();
 
 export async function authenticateConnectorRequest(request: Request): Promise<string | null> {
   const authorization = request.headers.get("authorization");
-  const match = authorization?.match(/^Bearer\\s+(.+)$/i);
+  const match = authorization?.match(/^Bearer\s+(.+)$/i);
   const token = match?.[1]?.trim();
   if (!token) return null;
 
