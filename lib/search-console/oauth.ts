@@ -1,4 +1,4 @@
-import { createCipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
 export const GOOGLE_SEARCH_CONSOLE_SCOPE =
   "https://www.googleapis.com/auth/webmasters.readonly";
@@ -47,4 +47,23 @@ export function getGoogleOAuthConfig() {
   }
 
   return { clientId, clientSecret, redirectUri };
+}
+
+
+export function decryptRefreshToken(value: string): string {
+  const [version, ivEncoded, tagEncoded, encryptedEncoded] = value.split(".");
+  if (version !== "v1" || !ivEncoded || !tagEncoded || !encryptedEncoded) {
+    throw new Error("Stored Google refresh token has an unsupported format.");
+  }
+
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    getEncryptionKey(),
+    Buffer.from(ivEncoded, "base64url")
+  );
+  decipher.setAuthTag(Buffer.from(tagEncoded, "base64url"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(encryptedEncoded, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
 }
