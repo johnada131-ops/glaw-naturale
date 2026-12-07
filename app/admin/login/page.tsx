@@ -29,7 +29,17 @@ export default function AdminLoginPage() {
       return;
     }
 
-    window.location.href = "/admin";
+    const requestedPath = new URLSearchParams(window.location.search).get("redirectedFrom");
+    let destination = "/admin";
+
+    if (requestedPath && requestedPath.startsWith("/") && !requestedPath.startsWith("//")) {
+      const candidate = new URL(requestedPath, window.location.origin);
+      if (candidate.origin === window.location.origin) {
+        destination = candidate.pathname + candidate.search + candidate.hash;
+      }
+    }
+
+    window.location.replace(destination);
   }
 
   return (
