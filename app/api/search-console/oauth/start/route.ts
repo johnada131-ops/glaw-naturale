@@ -1,16 +1,27 @@
-import { randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import {
+  getEncryptionKey,
   getGoogleOAuthConfig,
   GOOGLE_SEARCH_CONSOLE_SCOPE,
 } from "@/lib/search-console/oauth";
 
 export const runtime = "nodejs";
 
+function createOAuthState() {
+  const timestamp = Date.now().toString();
+  const nonce = randomBytes(32).toString("hex");
+  const payload = `${timestamp}.${nonce}`;
+  const signature = createHmac("sha256", getEncryptionKey())
+    .update(payload)
+    .digest("hex");
+  return `${payload}.${signature}`;
+}
+
 export async function GET() {
   try {
     const { clientId, redirectUri } = getGoogleOAuthConfig();
-    const state = randomBytes(32).toString("hex");
+    const state = createOAuthState();
     const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
 
     url.searchParams.set("client_id", clientId);
@@ -22,16 +33,7 @@ export async function GET() {
     url.searchParams.set("include_granted_scopes", "true");
     url.searchParams.set("state", state);
 
-    const response = NextResponse.redirect(url);
-    response.cookies.set("glaw_search_console_oauth_state", state, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 600,
-    });
-
-    return response;
+    return NextResponse.redirect(url);
   } catch (error) {
     console.error("Search Console OAuth start error:", error);
     return NextResponse.json(
