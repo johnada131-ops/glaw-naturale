@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Image from "next/image";
-import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 type ConsentState = {
@@ -11,9 +10,8 @@ type ConsentState = {
   scopes: string[];
 };
 
-export default function OAuthConsentPage() {
-  const searchParams = useSearchParams();
-  const authorizationId = searchParams.get("authorization_id");
+function OAuthConsentContent() {
+  const [authorizationId, setAuthorizationId] = useState<string | null>(null);
   const [details, setDetails] = useState<ConsentState | null>(null);
   const [loading, setLoading] = useState(true);
   const [working, setWorking] = useState(false);
@@ -21,9 +19,11 @@ export default function OAuthConsentPage() {
 
   useEffect(() => {
     let cancelled = false;
+    const currentAuthorizationId = new URLSearchParams(window.location.search).get("authorization_id");
+    setAuthorizationId(currentAuthorizationId);
 
     async function loadAuthorization() {
-      if (!authorizationId) {
+      if (!currentAuthorizationId) {
         setError("This authorization request is missing its identifier. Return to ChatGPT and try connecting again.");
         setLoading(false);
         return;
@@ -39,7 +39,7 @@ export default function OAuthConsentPage() {
       }
 
       const { data, error: detailsError } =
-        await supabase.auth.oauth.getAuthorizationDetails(authorizationId);
+        await supabase.auth.oauth.getAuthorizationDetails(currentAuthorizationId);
 
       if (cancelled) return;
 
@@ -67,7 +67,7 @@ export default function OAuthConsentPage() {
     return () => {
       cancelled = true;
     };
-  }, [authorizationId]);
+  }, []);
 
   async function decide(decision: "approve" | "deny") {
     if (!authorizationId || working) return;
@@ -175,5 +175,14 @@ export default function OAuthConsentPage() {
         ) : null}
       </section>
     </main>
+  );
+}
+
+
+export default function OAuthConsentPage() {
+  return (
+    <Suspense fallback={<main className="flex min-h-[75vh] items-center justify-center bg-surface px-5 py-12"><p className="text-sm text-gray-500">Loading secure authorization...</p></main>}>
+      <OAuthConsentContent />
+    </Suspense>
   );
 }
