@@ -1,52 +1,58 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import {
   encryptRefreshToken,
+  getEncryptionKey,
   getGoogleOAuthConfig,
   GOOGLE_SEARCH_CONSOLE_SCOPE,
 } from "@/lib/search-console/oauth";
 
 export const runtime = "nodejs";
 
-function sameState(a: string, b: string) {
-  const left = Buffer.from(a);
-  const right = Buffer.from(b);
-  return left.length === right.length && timingSafeEqual(left, right);
+function isValidOAuthState(state: string | null): boolean {
+  if (!state) return false;
+  const parts = state.split(".");
+  if (parts.length !== 3) return false;
+
+  const [timestamp, nonce, suppliedSignature] = parts;
+  if (!/^\\d+$/.test(timestamp) || !/^[a-f0-9]{64}$/.test(nonce) ||
+      !/^[a-f0-9]{64}$/.test(suppliedSignature)) return false;
+
+  const issuedAt = Number(timestamp);
+  const age = Date.now() - issuedAt;
+  if (!Number.isSafeInteger(issuedAt) || age < -30_000 || age > 10 * 60 * 1000) {
+    return false;
+  }
+
+  const payload = `${timestamp}.${nonce}`;
+  const expected = createHmac("sha256", getEncryptionKey())
+    .update(payload)
+    .digest();
+  const supplied = Buffer.from(suppliedSignature, "hex");
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
 }
 
 export async function GET(request: NextRequest) {
-  const stateCookie = request.cookies.get("glaw_search_console_oauth_state")?.value;
   const state = request.nextUrl.searchParams.get("state");
   const code = request.nextUrl.searchParams.get("code");
   const oauthError = request.nextUrl.searchParams.get("error");
 
-  const clearCookie = (response: NextResponse) => {
-    response.cookies.set("glaw_search_console_oauth_state", "", {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      maxAge: 0,
-    });
-    return response;
-  };
-
   if (oauthError) {
-    return clearCookie(NextResponse.json(
+    return NextResponse.json(
       { success: false, error: "Google authorization was not completed." },
       { status: 400 }
-    ));
-  }
-
-  if (!stateCookie || !state || !sameState(stateCookie, state) || !code) {
-    return clearCookie(NextResponse.json(
-      { success: false, error: "Invalid or expired OAuth state. Start the connection again." },
-      { status: 400 }
-    ));
+    );
   }
 
   try {
+    if (!isValidOAuthState(state) || !code) {
+      return NextResponse.json(
+        { success: false, error: "Invalid or expired OAuth state. Start the connection again." },
+        { status: 400 }
+      );
+    }
+
     const { clientId, clientSecret, redirectUri } = getGoogleOAuthConfig();
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
       method: "POST",
@@ -112,19 +118,19 @@ export async function GET(request: NextRequest) {
       throw new Error("The Google connection was authorized but could not be saved.");
     }
 
-    return clearCookie(NextResponse.json({
+    return NextResponse.json({
       success: true,
       message: "Google authorization completed. The Search Console property still needs to be confirmed.",
       connected_email: userData.email,
-    }));
+    });
   } catch (error) {
     console.error("Search Console OAuth callback error:", error);
-    return clearCookie(NextResponse.json(
+    return NextResponse.json(
       {
         success: false,
         error: error instanceof Error ? error.message : "Google connection failed.",
       },
       { status: 500 }
-    ));
+    );
   }
 }
