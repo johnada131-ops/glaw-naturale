@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { createClient } from "@supabase/supabase-js";
 import { decryptRefreshToken, encryptRefreshToken, getGoogleOAuthConfig } from "@/lib/search-console/oauth";
 
@@ -15,19 +15,41 @@ function getSupabaseAdmin() {
   return createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
 }
 
-export function isAuthorizedConnectorRequest(request: Request): boolean {
-  const expected = process.env.SEO_CONNECTOR_API_KEY;
-  const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (!expected || !supplied) return false;
-  const a = Buffer.from(expected);
-  const b = Buffer.from(supplied);
-  return a.length === b.length && timingSafeEqual(a, b);
+const connectorUserContext = new AsyncLocalStorage<string>();
+
+export async function authenticateConnectorRequest(request: Request): Promise<string | null> {
+  const authorization = request.headers.get("authorization");
+  const match = authorization?.match(/^Bearer\\s+(.+)$/i);
+  const token = match?.[1]?.trim();
+  if (!token) return null;
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+
+  const supabase = createClient(url, key, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data.user) return null;
+  return data.user.id;
+}
+
+export function runAsConnectorUser<T>(userId: string, callback: () => T): T {
+  return connectorUserContext.run(userId, callback);
+}
+
+function getConnectorUserId(): string {
+  const userId = connectorUserContext.getStore();
+  if (!userId) throw new Error("The authenticated connector identity is missing.");
+  return userId;
 }
 
 async function getConnection(propertyUrl?: string): Promise<Connection> {
   const supabase = getSupabaseAdmin();
   let query = supabase.from("search_console_connections")
-    .select("property_url, encrypted_refresh_token, connected_email")
+    .select("property_url, encrypted_refresh_token, connected_email, owner_user_id")
+    .eq("owner_user_id", getConnectorUserId())
     .order("updated_at", { ascending: false })
     .limit(1);
   if (propertyUrl) query = query.eq("property_url", propertyUrl) as typeof query;
