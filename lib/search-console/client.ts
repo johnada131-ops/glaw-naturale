@@ -95,7 +95,7 @@ export async function querySearchConsole(input: {
   startRow?: number;
   type?: string;
 }) {
-  const connection = await getConnection(input.propertyUrl);
+  const connection = await getConnection();
   const token = await getAccessToken(connection);
   const response = await fetch(
     "https://www.googleapis.com/webmasters/v3/sites/" +
