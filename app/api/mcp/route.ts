@@ -1,7 +1,8 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import {
-  isAuthorizedConnectorRequest,
+  authenticateConnectorRequest,
+  runAsConnectorUser,
   listSearchConsoleSites,
   querySearchConsole,
 } from "@/lib/search-console/client";
@@ -40,7 +41,8 @@ function percentChange(current: number, previous: number) {
   return previous === 0 ? null : ((current - previous) / previous) * 100;
 }
 
-const handler = createMcpHandler((server) => {
+function createHandler() {
+  return createMcpHandler((server) => {
 
   server.registerTool(
     "list_sites",
@@ -156,15 +158,17 @@ const handler = createMcpHandler((server) => {
   breakdownTool("get_device_breakdown", "device", "Break down Search Console performance by device.");
 
 }, { serverInfo: { name: "seo-intelligence-connector", version: "0.1.0" } });
+}
 
 async function handle(request: Request) {
-  if (!isAuthorizedConnectorRequest(request)) {
+  const userId = await authenticateConnectorRequest(request);
+  if (!userId) {
     return Response.json(
-      { jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized. Provide the connector API key as a Bearer token." }, id: null },
-      { status: 401, headers: { "WWW-Authenticate": "Bearer" } }
+      { jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized. A valid Supabase OAuth access token is required." }, id: null },
+      { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="SEO Intelligence"' } }
     );
   }
-  return handler(request);
+  return runAsConnectorUser(userId, () => createHandler()(request));
 }
 
 export const GET = handle;
