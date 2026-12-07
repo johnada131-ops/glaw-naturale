@@ -1,4 +1,4 @@
-import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
+import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import {
   isAuthorizedConnectorRequest,
@@ -40,11 +40,7 @@ function percentChange(current: number, previous: number) {
   return previous === 0 ? null : ((current - previous) / previous) * 100;
 }
 
-const handler = createMcpHandler(() => {
-  const server = new McpServer(
-    { name: "seo-intelligence-connector", version: "0.1.0" },
-    { capabilities: { tools: {} } }
-  );
+const handler = createMcpHandler((server) => {
 
   server.registerTool(
     "list_sites",
@@ -159,8 +155,7 @@ const handler = createMcpHandler(() => {
   breakdownTool("get_country_breakdown", "country", "Break down Search Console performance by country.");
   breakdownTool("get_device_breakdown", "device", "Break down Search Console performance by device.");
 
-  return server;
-}, { responseMode: "json" });
+}, { serverInfo: { name: "seo-intelligence-connector", version: "0.1.0" } });
 
 async function handle(request: Request) {
   if (!isAuthorizedConnectorRequest(request)) {
