@@ -16,7 +16,7 @@ function getOAuthStateOwner(state: string | null): string | null {
   if (parts.length !== 4) return null;
 
   const [timestamp, nonce, userId, suppliedSignature] = parts;
-  if (!/^\\d+$/.test(timestamp) ||
+  if (!/^\d+$/.test(timestamp) ||
       !/^[a-f0-9]{64}$/.test(nonce) ||
       !/^[0-9a-f-]{36}$/i.test(userId) ||
       !/^[a-f0-9]{64}$/.test(suppliedSignature)) return null;
