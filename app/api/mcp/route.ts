@@ -165,7 +165,7 @@ async function handle(request: Request) {
   if (!userId) {
     return Response.json(
       { jsonrpc: "2.0", error: { code: -32001, message: "Unauthorized. A valid Supabase OAuth access token is required." }, id: null },
-      { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="SEO Intelligence"' } }
+      { status: 401, headers: { "WWW-Authenticate": 'Bearer realm="SEO Intelligence", resource_metadata="https://www.glawnaturale.com/.well-known/oauth-protected-resource/api/mcp"' } }
     );
   }
   return runAsConnectorUser(userId, () => createHandler()(request));
