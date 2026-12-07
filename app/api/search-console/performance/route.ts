@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAuthorizedConnectorRequest, querySearchConsole } from "@/lib/search-console/client";
+import { authenticateConnectorRequest, querySearchConsole, runAsConnectorUser } from "@/lib/search-console/client";
 
 export const runtime = "nodejs";
 
@@ -10,9 +10,11 @@ const validDate = (value: unknown): value is string =>
   new Date(value + "T00:00:00.000Z").toISOString().slice(0, 10) === value;
 
 export async function POST(request: Request) {
-  if (!isAuthorizedConnectorRequest(request)) {
+  const userId = await authenticateConnectorRequest(request);
+  if (!userId) {
     return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
   }
+  return runAsConnectorUser(userId, async () => {
   try {
     const body = await request.json();
     const propertyUrl = typeof body.property_url === "string" ? body.property_url : "";
@@ -45,4 +47,5 @@ export async function POST(request: Request) {
       { status: 502 }
     );
   }
+  });
 }
