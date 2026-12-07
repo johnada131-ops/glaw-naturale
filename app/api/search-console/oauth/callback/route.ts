@@ -10,33 +10,34 @@ import {
 
 export const runtime = "nodejs";
 
-function isValidOAuthState(state: string | null): boolean {
-  if (!state) return false;
+function getOAuthStateOwner(state: string | null): string | null {
+  if (!state) return null;
   const parts = state.split(".");
-  if (parts.length !== 3) return false;
+  if (parts.length !== 4) return null;
 
-  const [timestamp, nonce, suppliedSignature] = parts;
-  if (!/^\d+$/.test(timestamp) || !/^[a-f0-9]{64}$/.test(nonce) ||
-      !/^[a-f0-9]{64}$/.test(suppliedSignature)) return false;
+  const [timestamp, nonce, userId, suppliedSignature] = parts;
+  if (!/^\\d+$/.test(timestamp) ||
+      !/^[a-f0-9]{64}$/.test(nonce) ||
+      !/^[0-9a-f-]{36}$/i.test(userId) ||
+      !/^[a-f0-9]{64}$/.test(suppliedSignature)) return null;
 
   const issuedAt = Number(timestamp);
   const age = Date.now() - issuedAt;
-  if (!Number.isSafeInteger(issuedAt) || age < -30_000 || age > 10 * 60 * 1000) {
-    return false;
-  }
+  if (!Number.isSafeInteger(issuedAt) || age < -30_000 || age > 10 * 60 * 1000) return null;
 
-  const payload = timestamp + "." + nonce;
-  const expected = createHmac("sha256", getEncryptionKey())
-    .update(payload)
-    .digest();
+  const payload = timestamp + "." + nonce + "." + userId;
+  const expected = createHmac("sha256", getEncryptionKey()).update(payload).digest();
   const supplied = Buffer.from(suppliedSignature, "hex");
-  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected)
+    ? userId
+    : null;
 }
 
 export async function GET(request: NextRequest) {
   const state = request.nextUrl.searchParams.get("state");
   const code = request.nextUrl.searchParams.get("code");
   const oauthError = request.nextUrl.searchParams.get("error");
+  const ownerUserId = getOAuthStateOwner(state);
 
   if (oauthError) {
     return NextResponse.json(
@@ -46,7 +47,7 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    if (!isValidOAuthState(state) || !code) {
+    if (!ownerUserId || !code) {
       return NextResponse.json(
         { success: false, error: "Invalid or expired OAuth state. Start the connection again." },
         { status: 400 }
@@ -105,7 +106,7 @@ export async function GET(request: NextRequest) {
       .upsert(
         {
           property_url: "sc-domain:glawnaturale.com",
-          owner_user_id: "76d88d49-a571-45ca-b4b2-076f00e396df",
+          owner_user_id: ownerUserId,
           connected_email: userData.email,
           encrypted_refresh_token: encryptRefreshToken(tokenData.refresh_token),
           scopes: ["openid", "email", GOOGLE_SEARCH_CONSOLE_SCOPE],
