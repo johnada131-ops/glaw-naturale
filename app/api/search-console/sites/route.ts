@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
-import { isAuthorizedConnectorRequest, listSearchConsoleSites } from "@/lib/search-console/client";
+import { authenticateConnectorRequest, listSearchConsoleSites, runAsConnectorUser } from "@/lib/search-console/client";
 
 export const runtime = "nodejs";
 
 export async function GET(request: Request) {
-  if (!isAuthorizedConnectorRequest(request)) {
+  const userId = await authenticateConnectorRequest(request);
+  if (!userId) {
     return NextResponse.json({ success: false, error: "Unauthorized." }, { status: 401 });
   }
+  return runAsConnectorUser(userId, async () => {
   try {
     return NextResponse.json({ success: true, ...(await listSearchConsoleSites()) });
   } catch (error) {
@@ -15,4 +17,5 @@ export async function GET(request: Request) {
       { status: 502 }
     );
   }
+  });
 }
