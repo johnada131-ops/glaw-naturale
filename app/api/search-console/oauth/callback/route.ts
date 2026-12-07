@@ -25,7 +25,7 @@ function isValidOAuthState(state: string | null): boolean {
     return false;
   }
 
-  const payload = \${timestamp}.\${nonce};
+  const payload = timestamp + "." + nonce;
   const expected = createHmac("sha256", getEncryptionKey())
     .update(payload)
     .digest();
@@ -80,7 +80,7 @@ export async function GET(request: NextRequest) {
     const userResponse = await fetch(
       "https://openidconnect.googleapis.com/v1/userinfo",
       {
-        headers: { Authorization: \`Bearer \${tokenData.access_token}\` },
+        headers: { Authorization: "Bearer " + tokenData.access_token },
         cache: "no-store",
       }
     );
