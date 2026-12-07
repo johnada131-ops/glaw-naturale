@@ -105,6 +105,7 @@ export async function GET(request: NextRequest) {
       .upsert(
         {
           property_url: "sc-domain:glawnaturale.com",
+          owner_user_id: "76d88d49-a571-45ca-b4b2-076f00e396df",
           connected_email: userData.email,
           encrypted_refresh_token: encryptRefreshToken(tokenData.refresh_token),
           scopes: ["openid", "email", GOOGLE_SEARCH_CONSOLE_SCOPE],
