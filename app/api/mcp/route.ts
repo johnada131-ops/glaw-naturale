@@ -164,7 +164,7 @@ async function handle(request: Request) {
       { status: 401, headers: { "WWW-Authenticate": "Bearer" } }
     );
   }
-  return handler.fetch(request);
+  return handler(request);
 }
 
 export const GET = handle;
