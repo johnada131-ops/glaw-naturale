@@ -70,7 +70,7 @@ export default function TestimonialVideo({ src, title }: TestimonialVideoProps) 
         <video
           controls
           playsInline
-          preload="metadata"
+          preload={posterFailed ? "auto" : "metadata"}
           poster={poster}
           className="block h-auto max-h-[560px] w-full bg-black"
           aria-label={title}
