@@ -30,7 +30,7 @@ function ChristmasSleigh() {
     <div className="hero-christmas-flight" aria-hidden="true">
       <svg className="hero-santa-sleigh" viewBox="0 0 190 92" fill="none">
         <path d="M13 64c22 7 48 8 69 2l18-10 20 4 18 13c-27 13-73 15-112 4-8-2-13-6-13-13Z" fill="#C62828" stroke="#fff" strokeWidth="3" strokeLinejoin="round"/>
-        <path d="M18 78c36 12 90 11 127-2 8-3 14-8 17-14" stroke="#F4C76A" strokeWidth="5" strokeLinecap="round"/>
+        <path d="M18 78c36 12 90 11 127-2 8-3 14-8 17-14" stroke="#1F5F9F" strokeWidth="5" strokeLinecap="round"/>
         <path d="M38 56c2-17 16-28 33-28 11 0 20 5 25 14l-9 19H46Z" fill="#C62828" stroke="#fff" strokeWidth="3"/>
         <circle cx="66" cy="23" r="15" fill="#F1B98E"/>
         <path d="M51 21c1-16 28-24 39-5l-4 7c-10-5-23-5-35 0Z" fill="#D92332"/>
@@ -39,10 +39,10 @@ function ChristmasSleigh() {
         <path d="M56 25c7 6 17 7 24 0" stroke="#fff" strokeWidth="6" strokeLinecap="round"/>
         <path d="M50 44 37 55M91 42l13 11" stroke="#F1B98E" strokeWidth="7" strokeLinecap="round"/>
         <path d="M119 42h24l7 19h-28Z" fill="#1F5F9F" stroke="#fff" strokeWidth="2"/>
-        <path d="M124 42c0-9 15-9 15 0" stroke="#F4C76A" strokeWidth="4"/>
+        <path d="M124 42c0-9 15-9 15 0" stroke="#1F5F9F" strokeWidth="4"/>
         <path d="M149 43h20v18h-20Z" fill="#C62828" stroke="#fff" strokeWidth="2"/>
-        <path d="M159 43v18m-10-9h20" stroke="#F4C76A" strokeWidth="3"/>
-        <path d="M8 62c-5 8-2 18 8 22" stroke="#F4C76A" strokeWidth="3" strokeLinecap="round"/>
+        <path d="M159 43v18m-10-9h20" stroke="#1F5F9F" strokeWidth="3"/>
+        <path d="M8 62c-5 8-2 18 8 22" stroke="#1F5F9F" strokeWidth="3" strokeLinecap="round"/>
       </svg>
       <svg className="hero-logo-santa-hat" viewBox="0 0 76 54" fill="none">
         <path d="M8 39C15 17 31 5 57 5c-5 13-5 23 5 34H8Z" fill="#C62828" stroke="#fff" strokeWidth="3" strokeLinejoin="round"/>
