@@ -29,25 +29,54 @@ export default function ChristmasSnowfall() {
   if (!active) return null;
 
   return (
-    <div
-      aria-hidden="true"
-      className="christmas-snowfall pointer-events-none fixed inset-0 z-[60] overflow-hidden"
-    >
-      {snowflakes.map((flake) => (
-        <span
-          key={flake.id}
-          className="christmas-snowflake"
-          style={{
-            left: `${flake.left}%`,
-            width: `${flake.size}px`,
-            height: `${flake.size}px`,
-            opacity: flake.opacity,
-            animationDuration: `${flake.duration}s`,
-            animationDelay: `${flake.delay}s`,
-            ["--snow-drift" as string]: `${flake.drift}px`,
-          }}
-        />
-      ))}
-    </div>
+    <>
+      <div
+        aria-hidden="true"
+        className="christmas-snowfall pointer-events-none fixed inset-0 z-[60] overflow-hidden"
+      >
+        {snowflakes.map((flake) => (
+          <span
+            key={flake.id}
+            className="christmas-snowflake"
+            style={{
+              left: `${flake.left}%`,
+              width: `${flake.size}px`,
+              height: `${flake.size}px`,
+              opacity: flake.opacity,
+              animationDuration: `${flake.duration}s`,
+              animationDelay: `${flake.delay}s`,
+              ["--snow-drift" as string]: `${flake.drift}px`,
+            }}
+          />
+        ))}
+      </div>
+
+      <div
+        aria-hidden="true"
+        className="christmas-decorations pointer-events-none fixed inset-0 z-[61] overflow-hidden"
+      >
+        <div className="christmas-santa-flight">
+          <span aria-hidden="true">🎅🛷</span>
+        </div>
+
+        <div className="christmas-snowman" aria-hidden="true">
+          <span className="snowman-hat" />
+          <span className="snowman-head">
+            <i className="snowman-eye snowman-eye-left" />
+            <i className="snowman-eye snowman-eye-right" />
+            <i className="snowman-nose" />
+            <i className="snowman-smile" />
+          </span>
+          <span className="snowman-scarf" />
+          <span className="snowman-body">
+            <i />
+            <i />
+            <i />
+          </span>
+        </div>
+
+        <span className="christmas-candy-cane" />
+      </div>
+    </>
   );
 }
