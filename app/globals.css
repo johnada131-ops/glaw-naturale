@@ -76,3 +76,37 @@ button {
     transform: translateX(0);
   }
 }
+
+/* Seasonal Christmas snowfall. The overlay is decorative and never blocks input. */
+.christmas-snowfall {
+  contain: strict;
+}
+
+.christmas-snowflake {
+  position: absolute;
+  top: -12px;
+  display: block;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 0 7px rgb(255 255 255 / 65%);
+  animation-name: christmas-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes christmas-snow-fall {
+  0% {
+    transform: translate3d(0, -12px, 0);
+  }
+
+  100% {
+    transform: translate3d(var(--snow-drift), 105vh, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .christmas-snowfall {
+    display: none;
+  }
+}
