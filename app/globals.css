@@ -242,6 +242,7 @@ button {
   }
 }
 
+
 /* Scroll reveals only animate opacity and transform; page layout stays unchanged. */
 .scroll-reveal {
   opacity: 0;
@@ -258,35 +259,21 @@ button {
   will-change: auto;
 }
 
-@media (max-width: 640px) {
-  .christmas-santa-flight {
-    top: 11vh;
-    font-size: 19px;
-  }
-
-  .christmas-snowman {
-    top: 45vh;
-    right: 3px;
-    transform: scale(0.72);
-    transform-origin: top right;
-  }
-
-  .christmas-candy-cane {
-    bottom: 12vh;
-    left: 7px;
-    transform: scale(0.76) rotate(-17deg);
-    transform-origin: bottom left;
-  }
-
-  .christmas-snowflake:nth-child(n + 22) {
-    display: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .christmas-snowfall,
-  .christmas-decorations {
+  .hero-santa-sleigh,
+  .hero-logo-santa-hat {
+    animation: none;
+  }
+
+  .christmas-snowfall,
+  .hero-santa-sleigh {
     display: none;
+  }
+
+  .hero-logo-santa-hat {
+    opacity: 1;
+    transform: none;
   }
 
   .scroll-reveal,
@@ -296,24 +283,4 @@ button {
     transition: none;
     will-change: auto;
   }
-}
-
-@media (max-width: 640px) {
-  .christmas-snowman {
-    animation-name: christmas-snowman-bob-mobile;
-  }
-
-  .christmas-candy-cane {
-    animation-name: christmas-cane-sway-mobile;
-  }
-}
-
-@keyframes christmas-snowman-bob-mobile {
-  0%, 100% { transform: scale(0.72) translateY(0); }
-  50% { transform: scale(0.72) translateY(-5px); }
-}
-
-@keyframes christmas-cane-sway-mobile {
-  0%, 100% { transform: scale(0.76) rotate(-17deg); }
-  50% { transform: scale(0.76) rotate(-10deg); }
 }
