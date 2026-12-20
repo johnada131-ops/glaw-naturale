@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import ChristmasSnowfall from "@/components/site/ChristmasSnowfall";
+import ScrollReveal from "@/components/site/ScrollReveal";
 import "./globals.css";
 
 const siteUrl = (
@@ -85,6 +86,7 @@ export default function RootLayout({
     <html lang="en-NG">
       <body>
         <ChristmasSnowfall />
+        <ScrollReveal />
         <Header />
         {children}
         <Footer />
