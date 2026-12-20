@@ -375,3 +375,23 @@ button {
     will-change: auto;
   }
 }
+
+@media (max-width: 640px) {
+  .christmas-snowman {
+    animation-name: christmas-snowman-bob-mobile;
+  }
+
+  .christmas-candy-cane {
+    animation-name: christmas-cane-sway-mobile;
+  }
+}
+
+@keyframes christmas-snowman-bob-mobile {
+  0%, 100% { transform: scale(0.72) translateY(0); }
+  50% { transform: scale(0.72) translateY(-5px); }
+}
+
+@keyframes christmas-cane-sway-mobile {
+  0%, 100% { transform: scale(0.76) rotate(-17deg); }
+  50% { transform: scale(0.76) rotate(-10deg); }
+}
