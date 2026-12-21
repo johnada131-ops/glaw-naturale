@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import Header from "@/components/site/Header";
 import Footer from "@/components/site/Footer";
 import ChristmasSnowfall from "@/components/site/ChristmasSnowfall";
@@ -84,6 +85,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-NG">
+      <head>
+        <Script id="google-tag-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
+        <Script
+          id="google-tag-loader"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NHP5LTRC"
+          strategy="afterInteractive"
+        />
+      </head>
       <body>
         <ChristmasSnowfall />
         <ScrollReveal />
