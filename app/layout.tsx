@@ -86,16 +86,17 @@ export default function RootLayout({
   return (
     <html lang="en-NG">
       <head>
-        <Script id="google-tag-init" strategy="afterInteractive">
-          {`window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());`}
-        </Script>
         <Script
-          id="google-tag-loader"
-          src="https://www.googletagmanager.com/gtm.js?id=GTM-NHP5LTRC"
+          id="google-analytics-loader"
+          src="https://www.googletagmanager.com/gtag/js?id=G-XPQHSRZV3Y"
           strategy="afterInteractive"
         />
+        <Script id="google-analytics-init" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XPQHSRZV3Y');`}
+        </Script>
       </head>
       <body>
         <ChristmasSnowfall />
